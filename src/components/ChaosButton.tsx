@@ -18,18 +18,19 @@ interface ChaosButtonProps {
   phase: ChaosPhase;
   label: string;
   glitch: boolean;
+  glitchIntensity?: number;
   variant?: 'danger' | 'victory';
   onClick: () => void;
 }
 
 const TOUCH_ESCAPE_DELAY_MS = 240;
-const EDGE_SAFE_INSET = 26;
 
 export default function ChaosButton({
   chaosLevel,
   phase,
   label,
   glitch,
+  glitchIntensity = 0.09,
   variant = 'danger',
   onClick,
 }: ChaosButtonProps) {
@@ -78,9 +79,15 @@ export default function ChaosButton({
       const rect = anchor.getBoundingClientRect();
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
-      // Extra inset keeps the button on screen even when the whole stage is tilted and scaled.
-      const marginX = rect.width / 2 + EDGE_SAFE_INSET;
-      const marginY = rect.height / 2 + EDGE_SAFE_INSET;
+      // Extra inset keeps the button on screen even when the stage is tilted, scaled and shaken.
+      const edgeInset =
+        chaosLevel >= CHAOS_THRESHOLDS.overload
+          ? 64
+          : chaosLevel >= CHAOS_THRESHOLDS.colorWash
+            ? 52
+            : 32;
+      const marginX = rect.width / 2 + edgeInset;
+      const marginY = rect.height / 2 + edgeInset;
       const baseCenterX = rect.left + rect.width / 2;
       const baseCenterY = rect.top + rect.height / 2;
       const currentCenterX = baseCenterX + offsetRef.current.x;
@@ -131,7 +138,7 @@ export default function ChaosButton({
         y: targetY - baseCenterY,
       });
     },
-    [aggressive, canEscape, setOffsetSafe],
+    [aggressive, canEscape, chaosLevel, setOffsetSafe],
   );
 
   const handleMouseEnter = () => {
@@ -177,7 +184,7 @@ export default function ChaosButton({
   return (
     <div
       ref={anchorRef}
-      className="pointer-events-none relative z-30 inline-flex max-w-full justify-center"
+      className="pointer-events-none relative z-50 inline-flex max-w-full justify-center"
     >
       <motion.button
         type="button"
@@ -197,7 +204,7 @@ export default function ChaosButton({
               : ''
           }`}
         >
-          <GlitchText text={label} active={glitch} />
+          <GlitchText text={label} active={glitch} intensity={glitchIntensity} />
         </span>
       </motion.button>
     </div>

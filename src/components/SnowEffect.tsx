@@ -63,17 +63,19 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
     const api = confettiApiRef.current;
     if (!isConfetti || !api || clickCount === 0) return;
 
+    const extra = Math.max(0, level - CHAOS_THRESHOLDS.confetti);
+
     api({
-      particleCount: 90,
+      particleCount: 90 + extra * 9,
       spread: 80,
       startVelocity: 46,
       origin: { x: 0.5, y: 0.62 },
       colors: HOLIDAY_COLORS,
       scalar: 1.05,
-      ticks: 210,
+      ticks: 210 + extra * 8,
     });
     api({
-      particleCount: 35,
+      particleCount: 35 + extra * 5,
       angle: 60,
       spread: 60,
       origin: { x: 0, y: 0.75 },
@@ -81,24 +83,34 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
       scalar: 0.9,
     });
     api({
-      particleCount: 35,
+      particleCount: 35 + extra * 5,
       angle: 120,
       spread: 60,
       origin: { x: 1, y: 0.75 },
       colors: HOLIDAY_COLORS,
       scalar: 0.9,
     });
-  }, [clickCount, isConfetti]);
+  }, [clickCount, isConfetti, level]);
 
   useEffect(() => {
     if (!isConfetti) return undefined;
+
+    const intervalMs = Math.max(70, 235 - Math.max(0, level - 4) * 14);
+    const rainCount =
+      level >= CHAOS_THRESHOLDS.overload
+        ? 20
+        : level >= CHAOS_THRESHOLDS.colorWash
+          ? 16
+          : level >= CHAOS_THRESHOLDS.garlands
+            ? 8
+            : 5;
 
     const timer = window.setInterval(() => {
       const api = confettiApiRef.current;
       if (!api) return;
 
       api({
-        particleCount: level >= CHAOS_THRESHOLDS.garlands ? 8 : 5,
+        particleCount: rainCount,
         startVelocity: 0,
         gravity: 0.55,
         ticks: 260,
@@ -108,7 +120,7 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
         scalar: 0.9,
         shapes: ['square', 'circle'],
       });
-    }, 230);
+    }, intervalMs);
 
     return () => window.clearInterval(timer);
   }, [isConfetti, level]);

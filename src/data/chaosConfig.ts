@@ -1,6 +1,6 @@
 export type ChaosPhase = 'playing' | 'bsod' | 'victory';
 
-export const MAX_CHAOS_LEVEL = 10;
+export const MAX_CHAOS_LEVEL = 15;
 export const BSOD_DURATION_MS = 3000;
 export const VICTORY_RESET_MS = 5000;
 
@@ -24,7 +24,14 @@ export const CHAOS_THRESHOLDS = {
   glitchText: 8,
   aggressiveEscape: 9,
   santaTrail: 9,
-  bsod: 10,
+  extraSantas: 10,
+  emojiStorm: 11,
+  ornamentRain: 12,
+  colorWash: 13,
+  screenShake: 13,
+  textStorm: 13,
+  overload: 14,
+  bsod: 15,
 } as const;
 
 export const CHAOS_LEVEL_TITLES: readonly string[] = [
@@ -38,7 +45,34 @@ export const CHAOS_LEVEL_TITLES: readonly string[] = [
   'Ёлочный курсор',
   'Гирлянды и глитчи',
   'Полный хаос',
+  'Дед Мороз вызвал подкрепление',
+  'Эмодзи-шторм',
+  'Ёлочный дождь',
+  'Цветная карусель',
+  'Новогодний апокалипсис',
   'Новогодний BSOD',
+];
+
+export const CHAOS_ORNAMENT_COLORS = [
+  '#ff3b3b',
+  '#f4c430',
+  '#35d05a',
+  '#4da3ff',
+  '#ff7b9c',
+  '#c4b5fd',
+  '#ff9f1c',
+  '#ffffff',
+];
+
+export const CHAOS_TEXT_COLORS = [
+  '#ff3b3b',
+  '#35d05a',
+  '#f4c430',
+  '#4da3ff',
+  '#ffffff',
+  '#ff7b9c',
+  '#ff9f1c',
+  '#c4b5fd',
 ];
 
 export const HOLIDAY_COLORS = ['#d62828', '#1b7f3b', '#f4c430', '#2f80ed', '#ffffff', '#ff7b9c'];

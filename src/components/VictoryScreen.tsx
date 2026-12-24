@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { VICTORY_LABEL, VICTORY_RESET_MS } from '../data/chaosConfig';
+import { MAX_CHAOS_LEVEL, VICTORY_LABEL, VICTORY_RESET_MS } from '../data/chaosConfig';
 import { VICTORY_COMMENT } from '../data/comments';
 import ChaosButton from './ChaosButton';
 import CommentBubble from './CommentBubble';
@@ -27,7 +27,7 @@ export default function VictoryScreen({ wins, bestClicks, onOpenMeme }: VictoryS
   const handleShare = async () => {
     const shareData = {
       title: 'Кнопка «Не нажимать» — Новогодний Хаос',
-      text: 'Я победил кнопку «Не нажимать» и пережил 10 уровней новогоднего хаоса! 🎄',
+      text: `Я победил кнопку «Не нажимать» и пережил ${MAX_CHAOS_LEVEL} уровней новогоднего хаоса! 🎄`,
       url: window.location.href,
     };
 
@@ -66,7 +66,7 @@ export default function VictoryScreen({ wins, bestClicks, onOpenMeme }: VictoryS
       </h1>
 
       <p className="max-w-xl text-sm text-slate-100/85 sm:text-base">
-        Ты пережил десять уровней новогоднего хаоса. Кнопка сдалась и даже позеленела.
+        Ты пережил {MAX_CHAOS_LEVEL} уровней новогоднего хаоса. Кнопка сдалась и даже позеленела.
       </p>
 
       <div className="flex w-full justify-center pt-1">

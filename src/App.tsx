@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import BSOD from './components/BSOD';
 import ChaosButton from './components/ChaosButton';
+import ChaosOverlay from './components/ChaosOverlay';
 import CommentBubble from './components/CommentBubble';
 import Garland from './components/Garland';
 import GlitchText from './components/GlitchText';
@@ -28,7 +29,11 @@ function getHint(level: number): string {
   if (level === 3) return 'Кажется, экран немного наклонился.';
   if (level === 4) return 'Конфетти! Кнопка уже нервничает.';
   if (level <= 8) return 'Кнопка убегает. Но ты можешь её догнать.';
-  return 'Она телепортируется. Удачи, смельчак.';
+  if (level === 9) return 'Она телепортируется. Удачи, смельчак.';
+  if (level === 10) return 'Дед Мороз привёл друзей. Их всё больше...';
+  if (level <= 12) return 'Эмодзи, игрушки, гирлянды — экран уже не разобрать.';
+  if (level === 13) return 'Цвета плывут, буквы дрожат. Держись!';
+  return 'Финальная стадия. Обратного пути нет.';
 }
 
 export default function App() {
@@ -43,6 +48,30 @@ export default function App() {
   const glitchActive =
     !santaMode && phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.glitchText;
   const tilted = !santaMode && phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.tilt;
+  const glitchIntensity =
+    chaosLevel >= CHAOS_THRESHOLDS.overload
+      ? 0.26
+      : chaosLevel >= CHAOS_THRESHOLDS.emojiStorm
+        ? 0.16
+        : 0.09;
+  const tiltDegrees =
+    chaosLevel >= CHAOS_THRESHOLDS.overload
+      ? -5
+      : chaosLevel >= CHAOS_THRESHOLDS.colorWash
+        ? -4
+        : -2.5;
+  const tiltScale =
+    chaosLevel >= CHAOS_THRESHOLDS.overload
+      ? 1.1
+      : chaosLevel >= CHAOS_THRESHOLDS.colorWash
+        ? 1.08
+        : 1.04;
+  const shakeClass =
+    !santaMode && phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.overload
+      ? 'chaos-shake-extreme'
+      : !santaMode && phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.screenShake
+        ? 'chaos-shake'
+        : '';
 
   useCursorStyle(
     !santaMode && phase !== 'bsod' && chaosLevel >= CHAOS_THRESHOLDS.treeCursor,
@@ -118,11 +147,15 @@ export default function App() {
 
       {phase === 'bsod' && <BSOD />}
 
-      <main className="relative z-30 flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 py-8 sm:py-10">
+      <main
+        className={`relative z-30 flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 py-8 sm:py-10 ${shakeClass}`}
+      >
         <div
           className="flex w-full max-w-3xl flex-col items-center gap-4 transition-transform duration-700 ease-out sm:gap-5"
           style={{
-            transform: tilted ? 'rotate(-2.5deg) scale(1.04)' : 'rotate(0deg) scale(1)',
+            transform: tilted
+              ? `rotate(${tiltDegrees}deg) scale(${tiltScale})`
+              : 'rotate(0deg) scale(1)',
           }}
         >
           {phase === 'victory' ? (
@@ -172,12 +205,17 @@ export default function App() {
                   Новогодний хаос
                 </p>
                 <h1 className="font-display text-2xl font-black leading-tight text-white drop-shadow-[0_4px_0_rgba(214,40,40,0.85)] sm:text-4xl md:text-5xl">
-                  <GlitchText text="🎄 Кнопка «Не нажимать»" active={glitchActive} />
+                  <GlitchText
+                    text="🎄 Кнопка «Не нажимать»"
+                    active={glitchActive}
+                    intensity={glitchIntensity}
+                  />
                 </h1>
                 <p className="max-w-xl text-xs text-slate-200/80 sm:text-sm md:text-base">
                   <GlitchText
                     text="Каждое нажатие приближает тебя к праздничному апокалипсису."
                     active={glitchActive}
+                    intensity={glitchIntensity}
                   />
                 </p>
               </header>
@@ -191,7 +229,11 @@ export default function App() {
                   {MAX_CHAOS_LEVEL}
                 </span>
                 <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur">
-                  <GlitchText text={levelTitle} active={glitchActive} />
+                  <GlitchText
+                    text={levelTitle}
+                    active={glitchActive}
+                    intensity={glitchIntensity}
+                  />
                 </span>
               </div>
 
@@ -220,6 +262,7 @@ export default function App() {
                         key={comment}
                         text={comment}
                         glitch={glitchActive}
+                        glitchIntensity={glitchIntensity}
                         isLatest={index === comments.length - 1}
                       />
                     ))}
@@ -227,16 +270,25 @@ export default function App() {
                 </div>
               </div>
 
+              {phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.emojiStorm && (
+                <ChaosOverlay level={chaosLevel} />
+              )}
+
               <ChaosButton
                 chaosLevel={chaosLevel}
                 phase={phase}
                 label={MAIN_BUTTON_LABEL}
                 glitch={glitchActive}
+                glitchIntensity={glitchIntensity}
                 onClick={handleButtonClick}
               />
 
               <p className="max-w-md text-center text-[11px] text-slate-300/70 sm:text-xs">
-                <GlitchText text={getHint(chaosLevel)} active={glitchActive} />
+                <GlitchText
+                  text={getHint(chaosLevel)}
+                  active={glitchActive}
+                  intensity={glitchIntensity}
+                />
               </p>
             </section>
           )}
