@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Дед Мороз">
+  <defs>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ef4444"/>
+      <stop offset="1" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f87171"/>
+      <stop offset="1" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="80" cy="150" rx="46" ry="7" fill="#000000" opacity="0.25"/>
+
+  <rect x="54" y="119" width="19" height="25" rx="7" fill="#1f2937"/>
+  <rect x="87" y="119" width="19" height="25" rx="7" fill="#1f2937"/>
+
+  <path d="M44 78 Q80 62 116 78 L122 126 Q80 142 38 126 Z" fill="url(#coat)"/>
+
+  <rect x="40" y="103" width="80" height="13" rx="5" fill="#111827"/>
+  <rect x="72" y="100" width="16" height="19" rx="3" fill="#fbbf24"/>
+
+  <path d="M46 82 Q26 92 23 112 Q36 119 50 108 Z" fill="#dc2626"/>
+  <path d="M114 82 Q134 92 137 112 Q124 119 110 108 Z" fill="#dc2626"/>
+  <circle cx="23" cy="114" r="10" fill="#f8fafc"/>
+  <circle cx="137" cy="114" r="10" fill="#f8fafc"/>
+
+  <circle cx="80" cy="58" r="26" fill="#fcd9b6"/>
+
+  <path d="M56 62 Q58 96 80 104 Q102 96 104 62 Q92 74 80 72 Q68 74 56 62 Z" fill="#f8fafc"/>
+  <path d="M62 70 Q72 78 80 72 Q88 78 98 70 Q90 66 80 68 Q70 66 62 70 Z" fill="#ffffff"/>
+
+  <circle cx="70" cy="53" r="3.2" fill="#1f2937"/>
+  <circle cx="90" cy="53" r="3.2" fill="#1f2937"/>
+  <circle cx="64" cy="62" r="4" fill="#fca5a5" opacity="0.7"/>
+  <circle cx="96" cy="62" r="4" fill="#fca5a5" opacity="0.7"/>
+  <circle cx="80" cy="62" r="5" fill="#f87171"/>
+
+  <path d="M52 44 Q60 14 92 12 Q108 24 108 44 Q80 36 52 44 Z" fill="url(#hat)"/>
+  <path d="M48 44 Q80 34 112 44 L110 55 Q80 44 50 55 Z" fill="#f8fafc"/>
+  <circle cx="103" cy="17" r="8" fill="#f8fafc"/>
+</svg>

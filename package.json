@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Кнопка «Не нажимать» — Новогодний Хаос. 10 уровней хаоса, снег, конфетти, Дед Мороз и фейковый BSOD.",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
