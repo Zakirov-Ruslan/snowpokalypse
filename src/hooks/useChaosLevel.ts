@@ -5,7 +5,12 @@ import {
   VICTORY_RESET_MS,
   type ChaosPhase,
 } from '../data/chaosConfig';
-import { CLICK_COMMENTS, FAKE_BUTTON_COMMENTS, VICTORY_COMMENT } from '../data/comments';
+import {
+  CLICK_COMMENTS,
+  ESCAPE_TAUNTS,
+  FAKE_BUTTON_COMMENTS,
+  VICTORY_COMMENT,
+} from '../data/comments';
 import { shuffle } from '../utils/random';
 
 function createDeck(): string[] {
@@ -21,6 +26,8 @@ export function useChaosLevel() {
   const phaseRef = useRef<ChaosPhase>('playing');
   const deckRef = useRef<string[]>(createDeck());
   const tauntIndexRef = useRef(0);
+  const escapeTauntIndexRef = useRef(0);
+  const lastEscapeTauntAtRef = useRef(0);
 
   const chaosLevel = Math.min(clickCount, MAX_CHAOS_LEVEL);
 
@@ -34,6 +41,18 @@ export function useChaosLevel() {
 
     const taunt = FAKE_BUTTON_COMMENTS[tauntIndexRef.current % FAKE_BUTTON_COMMENTS.length];
     tauntIndexRef.current += 1;
+    setComments((previous) => [...previous, taunt]);
+  }, []);
+
+  const addEscapeTaunt = useCallback(() => {
+    if (phaseRef.current !== 'playing') return;
+
+    const now = performance.now();
+    if (now - lastEscapeTauntAtRef.current < 2200) return;
+    lastEscapeTauntAtRef.current = now;
+
+    const taunt = ESCAPE_TAUNTS[escapeTauntIndexRef.current % ESCAPE_TAUNTS.length];
+    escapeTauntIndexRef.current += 1;
     setComments((previous) => [...previous, taunt]);
   }, []);
 
@@ -71,6 +90,9 @@ export function useChaosLevel() {
       const timer = window.setTimeout(() => {
         countRef.current = 0;
         deckRef.current = createDeck();
+        tauntIndexRef.current = 0;
+        escapeTauntIndexRef.current = 0;
+        lastEscapeTauntAtRef.current = 0;
         setClickCount(0);
         setComments([]);
         setPhaseSafe('playing');
@@ -82,5 +104,5 @@ export function useChaosLevel() {
     return undefined;
   }, [phase, setPhaseSafe]);
 
-  return { clickCount, chaosLevel, comments, phase, handleClick, addTaunt };
+  return { clickCount, chaosLevel, comments, phase, handleClick, addTaunt, addEscapeTaunt };
 }

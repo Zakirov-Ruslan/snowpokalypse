@@ -29,5 +29,14 @@ export const FAKE_BUTTON_COMMENTS = [
   'Ха! Кнопка-призрак не считается.',
 ] as const;
 
+export const ESCAPE_TAUNTS = [
+  'Уф, чуть не попал!',
+  'Руки прочь!',
+  'Не сегодня!',
+  'Мимо! Я быстрее.',
+  'Ха! Слишком медленно.',
+  'Я же говорила — не нажимать.',
+] as const;
+
 /** Comments used for the 10 regular clicks; the victory line is reserved for the finale. */
 export const CLICK_COMMENTS: readonly string[] = BUTTON_COMMENTS.slice(0, -1);

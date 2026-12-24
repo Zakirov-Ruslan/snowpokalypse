@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import confetti from 'canvas-confetti';
 import { CHAOS_THRESHOLDS, HOLIDAY_COLORS, type ChaosPhase } from '../data/chaosConfig';
-import { randomBetween } from '../utils/random';
+import { pickRandom, randomBetween } from '../utils/random';
+
+const CORNER_CRACKERS = [
+  { origin: { x: 0, y: 0 }, angle: -45 },
+  { origin: { x: 1, y: 0 }, angle: 135 },
+  { origin: { x: 0, y: 1 }, angle: 45 },
+  { origin: { x: 1, y: 1 }, angle: -135 },
+] as const;
 
 interface Snowflake {
   id: number;
@@ -93,14 +100,7 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
     });
 
     if (level >= CHAOS_THRESHOLDS.cornerCrackers) {
-      const corners = [
-        { origin: { x: 0, y: 0 }, angle: -45 },
-        { origin: { x: 1, y: 0 }, angle: 135 },
-        { origin: { x: 0, y: 1 }, angle: 45 },
-        { origin: { x: 1, y: 1 }, angle: -135 },
-      ] as const;
-
-      corners.forEach((corner) => {
+      CORNER_CRACKERS.forEach((corner) => {
         api({
           particleCount: 32 + extra * 4,
           spread: 55,
@@ -110,6 +110,17 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
           colors: HOLIDAY_COLORS,
           scalar: 1,
         });
+      });
+    } else if (level >= CHAOS_THRESHOLDS.cornerCracker) {
+      const corner = pickRandom(CORNER_CRACKERS);
+      api({
+        particleCount: 28 + extra * 4,
+        spread: 55,
+        startVelocity: 54,
+        angle: corner.angle,
+        origin: corner.origin,
+        colors: HOLIDAY_COLORS,
+        scalar: 1,
       });
     }
   }, [clickCount, isConfetti, level]);

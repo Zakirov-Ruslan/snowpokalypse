@@ -5,8 +5,9 @@ import {
   ESCAPE_COOLDOWN_MS,
   type ChaosPhase,
 } from '../data/chaosConfig';
-import { clamp, randomBetween } from '../utils/random';
+import { clamp, pickRandom, randomBetween } from '../utils/random';
 import GlitchText from './GlitchText';
+import SnowCap from './SnowCap';
 
 interface Offset {
   x: number;
@@ -17,7 +18,22 @@ interface Ghost {
   id: number;
   x: number;
   y: number;
-  dust: boolean;
+}
+
+interface Puff {
+  id: number;
+  x: number;
+  y: number;
+  count: number;
+}
+
+interface Sparkle {
+  id: number;
+  x: number;
+  y: number;
+  rotation: number;
+  size: number;
+  emoji: string;
 }
 
 interface ChaosButtonProps {
@@ -29,6 +45,7 @@ interface ChaosButtonProps {
   variant?: 'danger' | 'victory';
   onClick: () => void;
   onFakeClick?: () => void;
+  onEscape?: () => void;
 }
 
 interface FakeButtonCloneProps {
@@ -40,6 +57,8 @@ interface FakeButtonCloneProps {
 }
 
 const TOUCH_ESCAPE_DELAY_MS = 240;
+
+const SPARKLE_EMOJIS = ['✨', '⭐', '🌟'] as const;
 
 const DUST_OFFSETS = [
   { x: -28, y: -16 },
@@ -140,20 +159,28 @@ export default function ChaosButton({
   variant = 'danger',
   onClick,
   onFakeClick,
+  onEscape,
 }: ChaosButtonProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef<Offset>({ x: 0, y: 0 });
   const lastDodgeAtRef = useRef(0);
   const touchTimerRef = useRef<number | null>(null);
   const ghostIdRef = useRef(0);
-  const ghostTimersRef = useRef<number[]>([]);
+  const puffIdRef = useRef(0);
+  const sparkleIdRef = useRef(0);
+  const effectTimersRef = useRef<number[]>([]);
   const [offset, setOffset] = useState<Offset>({ x: 0, y: 0 });
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
+  const [puffs, setPuffs] = useState<Puff[]>([]);
+  const [sparkles, setSparkles] = useState<Sparkle[]>([]);
 
   const canEscape = phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.escape;
   const aggressive = chaosLevel >= CHAOS_THRESHOLDS.aggressiveEscape;
   const chromatic =
     phase === 'playing' && variant === 'danger' && chaosLevel >= CHAOS_THRESHOLDS.chromatic;
+  const showSnowCap =
+    variant === 'danger' && phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.snowCap;
+  const capHeight = Math.min(30, 10 + Math.max(0, chaosLevel - 1) * 1.5);
   const cloneCount =
     phase === 'playing' && variant === 'danger'
       ? Math.min(Math.max(chaosLevel - CHAOS_THRESHOLDS.fakeButtons + 1, 0), 3)
@@ -175,35 +202,75 @@ export default function ChaosButton({
       if (touchTimerRef.current !== null) {
         window.clearTimeout(touchTimerRef.current);
       }
-      ghostTimersRef.current.forEach((timer) => window.clearTimeout(timer));
-      ghostTimersRef.current = [];
+      effectTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+      effectTimersRef.current = [];
     },
     [],
   );
 
-  const spawnGhost = useCallback((previous: Offset, dust: boolean) => {
+  const spawnGhost = useCallback((previous: Offset) => {
     const id = ghostIdRef.current;
     ghostIdRef.current += 1;
-    setGhosts((existing) => [...existing.slice(-3), { id, x: previous.x, y: previous.y, dust }]);
+    setGhosts((existing) => [...existing.slice(-3), { id, x: previous.x, y: previous.y }]);
 
     const timer = window.setTimeout(() => {
       setGhosts((existing) => existing.filter((ghost) => ghost.id !== id));
-      ghostTimersRef.current = ghostTimersRef.current.filter((item) => item !== timer);
+      effectTimersRef.current = effectTimersRef.current.filter((item) => item !== timer);
     }, 560);
-    ghostTimersRef.current.push(timer);
+    effectTimersRef.current.push(timer);
   }, []);
+
+  const spawnPuff = useCallback((previous: Offset, count: number) => {
+    const id = puffIdRef.current;
+    puffIdRef.current += 1;
+    setPuffs((existing) => [...existing.slice(-5), { id, x: previous.x, y: previous.y, count }]);
+
+    const timer = window.setTimeout(() => {
+      setPuffs((existing) => existing.filter((puff) => puff.id !== id));
+      effectTimersRef.current = effectTimersRef.current.filter((item) => item !== timer);
+    }, 680);
+    effectTimersRef.current.push(timer);
+  }, []);
+
+  const spawnSparkles = useCallback(() => {
+    const count = 8 + Math.min(6, Math.max(0, chaosLevel - CHAOS_THRESHOLDS.sparkleBurst));
+    const created: Sparkle[] = Array.from({ length: count }, (_, index) => {
+      const id = sparkleIdRef.current;
+      sparkleIdRef.current += 1;
+      const angle = (Math.PI * 2 * index) / count + randomBetween(-0.35, 0.35);
+      const distance = randomBetween(64, 132);
+
+      return {
+        id,
+        x: Math.cos(angle) * distance,
+        y: Math.sin(angle) * distance * 0.72,
+        rotation: randomBetween(-160, 160),
+        size: randomBetween(13, 22),
+        emoji: pickRandom(SPARKLE_EMOJIS),
+      };
+    });
+
+    setSparkles((existing) => [...existing.slice(-20), ...created]);
+
+    const timer = window.setTimeout(() => {
+      const ids = new Set(created.map((sparkle) => sparkle.id));
+      setSparkles((existing) => existing.filter((sparkle) => !ids.has(sparkle.id)));
+      effectTimersRef.current = effectTimersRef.current.filter((item) => item !== timer);
+    }, 760);
+    effectTimersRef.current.push(timer);
+  }, [chaosLevel]);
 
   const dodge = useCallback(
     (force = false) => {
-      if (!canEscape) return;
+      if (!canEscape) return false;
 
       // The anchor stays in normal flow, so its rect is always the un-translated base position.
       const anchor = anchorRef.current;
-      if (!anchor) return;
+      if (!anchor) return false;
 
       const now = performance.now();
       const cooldown = aggressive ? ESCAPE_COOLDOWN_MS.aggressive : ESCAPE_COOLDOWN_MS.normal;
-      if (!force && now - lastDodgeAtRef.current < cooldown) return;
+      if (!force && now - lastDodgeAtRef.current < cooldown) return false;
       lastDodgeAtRef.current = now;
 
       const rect = anchor.getBoundingClientRect();
@@ -266,19 +333,30 @@ export default function ChaosButton({
       const previousOffset = offsetRef.current;
 
       if (chaosLevel >= CHAOS_THRESHOLDS.buttonGhost) {
-        spawnGhost(previousOffset, chaosLevel >= CHAOS_THRESHOLDS.dustTrail);
+        spawnGhost(previousOffset);
+      }
+
+      if (chaosLevel >= CHAOS_THRESHOLDS.escapePuff) {
+        spawnPuff(
+          previousOffset,
+          chaosLevel >= CHAOS_THRESHOLDS.dustTrail ? DUST_OFFSETS.length : 4,
+        );
       }
 
       setOffsetSafe({
         x: targetX - baseCenterX,
         y: targetY - baseCenterY,
       });
+      return true;
     },
-    [aggressive, canEscape, chaosLevel, setOffsetSafe, spawnGhost],
+    [aggressive, canEscape, chaosLevel, setOffsetSafe, spawnGhost, spawnPuff],
   );
 
   const handleMouseEnter = () => {
-    dodge();
+    const moved = dodge();
+    if (moved && chaosLevel >= CHAOS_THRESHOLDS.missLines) {
+      onEscape?.();
+    }
   };
 
   const handleTouchStart = () => {
@@ -302,6 +380,14 @@ export default function ChaosButton({
     }
 
     onClick();
+
+    if (
+      variant === 'danger' &&
+      phase === 'playing' &&
+      chaosLevel + 1 >= CHAOS_THRESHOLDS.sparkleBurst
+    ) {
+      spawnSparkles();
+    }
 
     if (canEscape) {
       dodge(true);
@@ -332,19 +418,28 @@ export default function ChaosButton({
           aria-hidden="true"
         >
           <span className={ghostButtonClasses}>{label}</span>
-          {ghost.dust &&
-            DUST_OFFSETS.map((dust, dustIndex) => (
-              <span
-                key={dustIndex}
-                className="button-dust"
-                style={
-                  {
-                    '--dust-x': `${dust.x}px`,
-                    '--dust-y': `${dust.y}px`,
-                  } as CSSProperties
-                }
-              />
-            ))}
+        </span>
+      ))}
+
+      {puffs.map((puff) => (
+        <span
+          key={`puff-${puff.id}`}
+          className="button-dust-anchor"
+          style={{ transform: `translate3d(${puff.x}px, ${puff.y}px, 0)` }}
+          aria-hidden="true"
+        >
+          {DUST_OFFSETS.slice(0, puff.count).map((dust, dustIndex) => (
+            <span
+              key={dustIndex}
+              className="button-dust"
+              style={
+                {
+                  '--dust-x': `${dust.x}px`,
+                  '--dust-y': `${dust.y}px`,
+                } as CSSProperties
+              }
+            />
+          ))}
         </span>
       ))}
 
@@ -361,6 +456,7 @@ export default function ChaosButton({
           chromatic ? 'chaos-chromatic' : ''
         }`}
       >
+        {showSnowCap && <SnowCap height={capHeight} />}
         <span
           className={`inline-block transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-95 ${
             variant === 'danger' && chaosLevel >= CHAOS_THRESHOLDS.buttonJitter
@@ -371,6 +467,24 @@ export default function ChaosButton({
           <GlitchText text={label} active={glitch} intensity={glitchIntensity} />
         </span>
       </motion.button>
+
+      {sparkles.map((sparkle) => (
+        <span
+          key={`sparkle-${sparkle.id}`}
+          className="button-sparkle"
+          aria-hidden="true"
+          style={
+            {
+              '--spark-x': `${sparkle.x}px`,
+              '--spark-y': `${sparkle.y}px`,
+              '--spark-rot': `${sparkle.rotation}deg`,
+              '--spark-size': `${sparkle.size}px`,
+            } as CSSProperties
+          }
+        >
+          {sparkle.emoji}
+        </span>
+      ))}
 
       {Array.from({ length: cloneCount }, (_, index) => (
         <FakeButtonClone

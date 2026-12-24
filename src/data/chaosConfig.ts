@@ -2,7 +2,7 @@ export type ChaosPhase = 'playing' | 'bsod' | 'victory';
 
 export const MAX_CHAOS_LEVEL = 15;
 export const BSOD_DURATION_MS = 3000;
-export const VICTORY_RESET_MS = 5000;
+export const VICTORY_RESET_MS = 30000;
 
 export const VICTORY_LABEL = 'Ладно, ты победил 🏆';
 export const MAIN_BUTTON_LABEL = 'Не нажимать';
@@ -10,14 +10,27 @@ export const MAIN_BUTTON_LABEL = 'Не нажимать';
 export const VICTORY_VIDEO_URL =
   'https://www.youtube.com/results?search_query=танцующий+дед+мороз+мем';
 
+export const REPOSITORY_URL = 'https://github.com/Zakirov-Ruslan/snowpokalypse';
+
 export const CHAOS_THRESHOLDS = {
   snow: 1,
+  snowCap: 1,
+  twinklingStars: 1,
   heavySnow: 2,
+  snowdrift: 2,
+  topFrost: 2,
   tilt: 3,
+  tiltSway: 3,
   frost: 3,
+  frostCrystal: 3,
+  bgGlow: 3,
   confetti: 4,
   buttonJitter: 4,
+  sparkleBurst: 4,
+  cornerCracker: 4,
   escape: 5,
+  escapePuff: 5,
+  missLines: 5,
   santa: 6,
   giantFlakes: 6,
   glassPrints: 6,
