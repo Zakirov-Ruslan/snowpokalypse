@@ -5,7 +5,7 @@ export const BSOD_DURATION_MS = 3000;
 export const VICTORY_RESET_MS = 5000;
 
 export const VICTORY_LABEL = 'Ладно, ты победил 🏆';
-export const MAIN_BUTTON_LABEL = 'НЕ НАЖИМАТЬ — СЛОМАЕТСЯ СНЕГ';
+export const MAIN_BUTTON_LABEL = 'Не нажимать';
 
 export const VICTORY_VIDEO_URL =
   'https://www.youtube.com/results?search_query=танцующий+дед+мороз+мем';
