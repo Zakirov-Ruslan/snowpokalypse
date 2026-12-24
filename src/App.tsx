@@ -149,7 +149,7 @@ export default function App() {
         <Fireworks level={chaosLevel} />
       )}
 
-      {chaosVisible && chaosLevel >= CHAOS_THRESHOLDS.frost && (
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.frost && (
         <FrostEffect level={chaosLevel} />
       )}
 
