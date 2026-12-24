@@ -39,6 +39,7 @@ interface SnowEffectProps {
 export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps) {
   const heavySnow = level >= CHAOS_THRESHOLDS.heavySnow;
   const isConfetti = level >= CHAOS_THRESHOLDS.confetti;
+  const snowUp = level >= CHAOS_THRESHOLDS.snowUp;
   const snowflakes = useMemo(() => createSnowflakes(heavySnow ? 95 : 55), [heavySnow]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -90,6 +91,27 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
       colors: HOLIDAY_COLORS,
       scalar: 0.9,
     });
+
+    if (level >= CHAOS_THRESHOLDS.cornerCrackers) {
+      const corners = [
+        { origin: { x: 0, y: 0 }, angle: -45 },
+        { origin: { x: 1, y: 0 }, angle: 135 },
+        { origin: { x: 0, y: 1 }, angle: 45 },
+        { origin: { x: 1, y: 1 }, angle: -135 },
+      ] as const;
+
+      corners.forEach((corner) => {
+        api({
+          particleCount: 32 + extra * 4,
+          spread: 55,
+          startVelocity: 58,
+          angle: corner.angle,
+          origin: corner.origin,
+          colors: HOLIDAY_COLORS,
+          scalar: 1,
+        });
+      });
+    }
   }, [clickCount, isConfetti, level]);
 
   useEffect(() => {
@@ -112,10 +134,10 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
       api({
         particleCount: rainCount,
         startVelocity: 0,
-        gravity: 0.55,
+        gravity: snowUp ? -0.55 : 0.55,
         ticks: 260,
         spread: 100,
-        origin: { x: Math.random(), y: -0.05 },
+        origin: { x: Math.random(), y: snowUp ? 1.05 : -0.05 },
         colors: HOLIDAY_COLORS,
         scalar: 0.9,
         shapes: ['square', 'circle'],
@@ -123,7 +145,7 @@ export default function SnowEffect({ level, clickCount, phase }: SnowEffectProps
     }, intervalMs);
 
     return () => window.clearInterval(timer);
-  }, [isConfetti, level]);
+  }, [isConfetti, level, snowUp]);
 
   useEffect(() => {
     if (phase !== 'victory') return undefined;

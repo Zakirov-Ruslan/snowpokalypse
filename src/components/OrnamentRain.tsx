@@ -3,6 +3,7 @@ import { CHAOS_ORNAMENT_COLORS, CHAOS_THRESHOLDS } from '../data/chaosConfig';
 import { pickRandom, randomBetween } from '../utils/random';
 
 const FALLING_EMOJIS = ['❄️', '🎁', '⭐', '🔔', '⛄', '🦌', '🍭', '🧦', '🎄', '🕯️'] as const;
+const EDIBLE_EMOJIS = ['🍊', '🍬', '🍪', '🥂', '🍭', '🍫'] as const;
 
 interface Ornament {
   id: number;
@@ -78,9 +79,37 @@ function createFallingEmojis(level: number): FallingEmoji[] {
   });
 }
 
+function createEdibleRain(level: number): FallingEmoji[] {
+  const density = window.innerWidth < 600 ? 0.68 : 1;
+  const baseCount = level >= CHAOS_THRESHOLDS.overload ? 22 : 12;
+  const count = Math.round(baseCount * density);
+  const maxSize = level >= CHAOS_THRESHOLDS.overload ? 118 : 78;
+
+  return Array.from({ length: count }, (_, id) => {
+    const duration = randomBetween(3.4, 8.2);
+
+    return {
+      id,
+      emoji: pickRandom(EDIBLE_EMOJIS),
+      left: randomBetween(-3, 100),
+      size: randomBetween(26, maxSize),
+      duration,
+      delay: -randomBetween(0, duration),
+      sway: randomBetween(-90, 90),
+      spin: `${Math.round(randomBetween(-4, 4)) * 180}deg`,
+      opacity: randomBetween(0.7, 1),
+      blur: level >= CHAOS_THRESHOLDS.overload && Math.random() < 0.2 ? randomBetween(0.4, 1.2) : 0,
+    };
+  });
+}
+
 export default function OrnamentRain({ level }: { level: number }) {
   const ornaments = useMemo(() => createOrnaments(level), [level]);
   const fallingEmojis = useMemo(() => createFallingEmojis(level), [level]);
+  const edibleItems = useMemo(
+    () => (level >= CHAOS_THRESHOLDS.edibleRain ? createEdibleRain(level) : []),
+    [level],
+  );
 
   return (
     <div className="pointer-events-none absolute inset-0">
@@ -109,6 +138,27 @@ export default function OrnamentRain({ level }: { level: number }) {
         <span
           key={`falling-${item.id}`}
           className="falling-emoji"
+          style={
+            {
+              left: `${item.left}%`,
+              fontSize: `${item.size}px`,
+              '--fall-duration': `${item.duration}s`,
+              '--fall-delay': `${item.delay}s`,
+              '--fall-sway': `${item.sway}px`,
+              '--fall-spin': item.spin,
+              '--fall-opacity': item.opacity,
+              filter: `blur(${item.blur}px) drop-shadow(0 0 10px rgba(255,255,255,0.35))`,
+            } as CSSProperties
+          }
+        >
+          {item.emoji}
+        </span>
+      ))}
+
+      {edibleItems.map((item) => (
+        <span
+          key={`edible-${item.id}`}
+          className="falling-emoji falling-emoji--edible"
           style={
             {
               left: `${item.left}%`,

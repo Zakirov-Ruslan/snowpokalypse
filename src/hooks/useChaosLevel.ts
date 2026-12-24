@@ -5,7 +5,7 @@ import {
   VICTORY_RESET_MS,
   type ChaosPhase,
 } from '../data/chaosConfig';
-import { CLICK_COMMENTS, VICTORY_COMMENT } from '../data/comments';
+import { CLICK_COMMENTS, FAKE_BUTTON_COMMENTS, VICTORY_COMMENT } from '../data/comments';
 import { shuffle } from '../utils/random';
 
 function createDeck(): string[] {
@@ -20,12 +20,21 @@ export function useChaosLevel() {
   const countRef = useRef(0);
   const phaseRef = useRef<ChaosPhase>('playing');
   const deckRef = useRef<string[]>(createDeck());
+  const tauntIndexRef = useRef(0);
 
   const chaosLevel = Math.min(clickCount, MAX_CHAOS_LEVEL);
 
   const setPhaseSafe = useCallback((next: ChaosPhase) => {
     phaseRef.current = next;
     setPhase(next);
+  }, []);
+
+  const addTaunt = useCallback(() => {
+    if (phaseRef.current !== 'playing') return;
+
+    const taunt = FAKE_BUTTON_COMMENTS[tauntIndexRef.current % FAKE_BUTTON_COMMENTS.length];
+    tauntIndexRef.current += 1;
+    setComments((previous) => [...previous, taunt]);
   }, []);
 
   const handleClick = useCallback(() => {
@@ -73,5 +82,5 @@ export function useChaosLevel() {
     return undefined;
   }, [phase, setPhaseSafe]);
 
-  return { clickCount, chaosLevel, comments, phase, handleClick };
+  return { clickCount, chaosLevel, comments, phase, handleClick, addTaunt };
 }

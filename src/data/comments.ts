@@ -20,5 +20,14 @@ export const BUTTON_COMMENTS = [
 
 export const VICTORY_COMMENT = BUTTON_COMMENTS[BUTTON_COMMENTS.length - 1];
 
+export const FAKE_BUTTON_COMMENTS = [
+  'Это была не я. 🎭',
+  'Мимо! Я вообще в другом месте.',
+  'Почти получилось. Но нет.',
+  'Обманка! Настоящая кнопка — это та, что побольше.',
+  'Ты кликнул по подделке. Я это запомню.',
+  'Ха! Кнопка-призрак не считается.',
+] as const;
+
 /** Comments used for the 10 regular clicks; the victory line is reserved for the finale. */
 export const CLICK_COMMENTS: readonly string[] = BUTTON_COMMENTS.slice(0, -1);

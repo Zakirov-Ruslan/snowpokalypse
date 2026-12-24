@@ -1,13 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import AsciiArt from './components/AsciiArt';
 import BSOD from './components/BSOD';
 import ChaosButton from './components/ChaosButton';
 import ChaosOverlay from './components/ChaosOverlay';
+import ClickStickers from './components/ClickStickers';
 import CommentBubble from './components/CommentBubble';
+import Credits from './components/Credits';
+import CursorTrail from './components/CursorTrail';
+import FakeToasts from './components/FakeToasts';
+import Fireworks from './components/Fireworks';
+import FrostEffect from './components/FrostEffect';
 import Garland from './components/Garland';
 import GlitchText from './components/GlitchText';
+import GroundObjects from './components/GroundObjects';
+import MirrorFragment from './components/MirrorFragment';
 import SantaClaus from './components/SantaClaus';
+import ScreenFlash from './components/ScreenFlash';
+import ScreenNoise from './components/ScreenNoise';
+import Snowball from './components/Snowball';
 import SnowEffect from './components/SnowEffect';
+import Ticker from './components/Ticker';
 import VictoryScreen from './components/VictoryScreen';
 import {
   CHAOS_LEVEL_TITLES,
@@ -37,13 +50,16 @@ function getHint(level: number): string {
 }
 
 export default function App() {
-  const { clickCount, chaosLevel, comments, phase, handleClick } = useChaosLevel();
+  const { clickCount, chaosLevel, comments, phase, handleClick, addTaunt } = useChaosLevel();
   const { stats, recordWin } = usePersistentStats();
   const { muted, toggleMuted, startAudio, playClick, playBsod, playVictory } = useJingle(chaosLevel);
 
   const [santaMode, setSantaMode] = useState(false);
   const [giftClaimed, setGiftClaimed] = useState(false);
   const commentStackRef = useRef<HTMLDivElement>(null);
+
+  const chaosVisible = !santaMode && phase !== 'bsod';
+  const playingChaos = !santaMode && phase === 'playing';
 
   const glitchActive =
     !santaMode && phase === 'playing' && chaosLevel >= CHAOS_THRESHOLDS.glitchText;
@@ -129,11 +145,57 @@ export default function App() {
     >
       <SnowEffect level={chaosLevel} clickCount={clickCount} phase={phase} />
 
+      {chaosVisible && chaosLevel >= CHAOS_THRESHOLDS.fireworks && (
+        <Fireworks level={chaosLevel} />
+      )}
+
+      {chaosVisible && chaosLevel >= CHAOS_THRESHOLDS.frost && (
+        <FrostEffect level={chaosLevel} />
+      )}
+
+      {chaosVisible && chaosLevel >= CHAOS_THRESHOLDS.groundObjects && (
+        <GroundObjects level={chaosLevel} />
+      )}
+
       {phase !== 'bsod' && chaosLevel >= CHAOS_THRESHOLDS.santa && (
         <SantaClaus level={chaosLevel} />
       )}
 
-      {phase !== 'bsod' && chaosLevel >= CHAOS_THRESHOLDS.garlands && <Garland />}
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.snowball && (
+        <Snowball level={chaosLevel} clickCount={clickCount} />
+      )}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.crtNoise && (
+        <ScreenNoise level={chaosLevel} />
+      )}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.mirrorFragment && (
+        <MirrorFragment level={chaosLevel} />
+      )}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.whiteFlash && <ScreenFlash />}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.cursorFootprints && (
+        <CursorTrail level={chaosLevel} />
+      )}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.glassPrints && (
+        <ClickStickers level={chaosLevel} clickCount={clickCount} />
+      )}
+
+      {phase !== 'bsod' && chaosLevel >= CHAOS_THRESHOLDS.garlands && (
+        <Garland level={chaosLevel} />
+      )}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.ticker && <Ticker level={chaosLevel} />}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.credits && <Credits />}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.asciiArt && <AsciiArt />}
+
+      {playingChaos && chaosLevel >= CHAOS_THRESHOLDS.fakeToasts && (
+        <FakeToasts level={chaosLevel} />
+      )}
 
       <button
         type="button"
@@ -151,7 +213,9 @@ export default function App() {
         className={`relative z-30 flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-4 py-8 sm:py-10 ${shakeClass}`}
       >
         <div
-          className="flex w-full max-w-3xl flex-col items-center gap-4 transition-transform duration-700 ease-out sm:gap-5"
+          className={`flex w-full max-w-3xl flex-col items-center gap-4 transition-transform duration-700 ease-out sm:gap-5 ${
+            playingChaos && chaosLevel >= CHAOS_THRESHOLDS.colorInvert ? 'chaos-invert' : ''
+          }`}
           style={{
             transform: tilted
               ? `rotate(${tiltDegrees}deg) scale(${tiltScale})`
@@ -199,12 +263,22 @@ export default function App() {
               </p>
             </section>
           ) : (
-            <section className="flex w-full flex-col items-center gap-4 sm:gap-5">
+            <section
+              className={`flex w-full flex-col items-center gap-4 sm:gap-5 ${
+                playingChaos && chaosLevel >= CHAOS_THRESHOLDS.capsText ? 'chaos-caps' : ''
+              }`}
+            >
               <header className="flex flex-col items-center gap-1.5 text-center sm:gap-2">
                 <p className="text-[10px] uppercase tracking-[0.35em] text-red-200/80 sm:text-xs">
                   Новогодний хаос
                 </p>
-                <h1 className="font-display text-2xl font-black leading-tight text-white drop-shadow-[0_4px_0_rgba(214,40,40,0.85)] sm:text-4xl md:text-5xl">
+                <h1
+                  className={`font-display text-2xl font-black leading-tight text-white drop-shadow-[0_4px_0_rgba(214,40,40,0.85)] sm:text-4xl md:text-5xl ${
+                    playingChaos && chaosLevel >= CHAOS_THRESHOLDS.chromatic
+                      ? 'chaos-chromatic'
+                      : ''
+                  }`}
+                >
                   <GlitchText
                     text="🎄 Кнопка «Не нажимать»"
                     active={glitchActive}
@@ -281,6 +355,7 @@ export default function App() {
                 glitch={glitchActive}
                 glitchIntensity={glitchIntensity}
                 onClick={handleButtonClick}
+                onFakeClick={addTaunt}
               />
 
               <p className="max-w-md text-center text-[11px] text-slate-300/70 sm:text-xs">
